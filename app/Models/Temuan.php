@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\StatusTemuan;
 use App\Enums\SumberTemuan;
 use App\Enums\TingkatRisiko;
+use App\Services\NotifikasiWhatsApp;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -39,6 +40,12 @@ class Temuan extends Model
 
             if ($temuan->status === StatusTemuan::Selesai && ! $temuan->diselesaikan_pada) {
                 $temuan->diselesaikan_pada = now();
+            }
+        });
+
+        static::created(function (Temuan $temuan) {
+            if ($temuan->tingkat === TingkatRisiko::Kritis) {
+                app(NotifikasiWhatsApp::class)->temuanKritis($temuan);
             }
         });
     }
