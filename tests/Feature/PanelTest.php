@@ -62,6 +62,16 @@ class PanelTest extends TestCase
         $this->get('/admin/temuan/'.Temuan::first()->id)->assertOk();
     }
 
+    public function test_laporan_temuan_bisa_dicetak(): void
+    {
+        $this->get('/laporan/temuan')->assertRedirect('/admin/login');
+
+        $this->actingAs($this->admin())
+            ->get('/laporan/temuan?cari=SQL')
+            ->assertOk()
+            ->assertSee('SQL injection pada fitur ekspor laporan HRIS');
+    }
+
     public function test_staf_tidak_boleh_mengelola_pengguna(): void
     {
         $staf = User::where('peran', Peran::Staf)->firstOrFail();
