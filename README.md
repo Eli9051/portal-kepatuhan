@@ -1,58 +1,78 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Portal Kepatuhan PT DevSecOps
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi internal PT DevSecOps (perusahaan fiktif) untuk memantau kepatuhan keamanan informasi.
+Dipakai sebagai proyek contoh mata kuliah DevSecOps (RKS19S).
 
-## About Laravel
+Isinya:
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Standar & regulasi**: ISO/IEC 27001:2022 Lampiran A, UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi, dan kebijakan pengembangan aplikasi aman milik perusahaan.
+- **Kontrol**: status penerapan tiap kontrol (belum, sebagian, patuh, tidak berlaku), pemilik, dan bukti penerapannya.
+- **Bukti audit**: dokumen pendukung untuk tiap kontrol.
+- **Aset TI**: aplikasi, server, database, dan layanan cloud, termasuk penanda aset yang menyimpan data pribadi.
+- **Temuan**: hasil audit, pentest, atau scan otomatis. Tenggat perbaikan otomatis mengikuti tingkat risiko (kritis 7 hari, tinggi 30, sedang 90, rendah 180).
+- **Dasbor**: tingkat kepatuhan, temuan aktif, temuan lewat tenggat, dan grafik.
+- **Cetak laporan** temuan untuk rapat manajemen.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Dibangun dengan Laravel 13, Filament 5, dan SQLite.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Kebutuhan
 
-## Learning Laravel
+- PHP 8.3 atau lebih baru, dengan ekstensi `intl`, `zip`, `pdo_sqlite`
+- Composer 2
+- Git
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Menjalankan di laptop
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone <url-repo-ini> portal-kepatuhan
+cd portal-kepatuhan
+composer install
+cp .env.example .env          # di Windows CMD: copy .env.example .env
+php artisan key:generate
+php artisan migrate --seed    # jawab "yes" kalau ditanya membuat database.sqlite
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buka http://localhost:8000. Halaman awal langsung diarahkan ke login.
 
-## Contributing
+## Akun demo
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Semua akun memakai kata sandi `password`.
 
-## Code of Conduct
+| Email | Peran |
+|---|---|
+| admin@ptdevsecops.test | Admin keamanan |
+| auditor@ptdevsecops.test | Auditor |
+| dewi@ptdevsecops.test | Staf (DevOps) |
+| agus@ptdevsecops.test | Staf (Backend) |
+| sari@ptdevsecops.test | Staf (HR) |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Hanya admin yang bisa mengelola pengguna.
 
-## Security Vulnerabilities
+## Menjalankan tes
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan test
+```
 
-## License
+## Menjalankan dengan Docker
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+docker build -t portal-kepatuhan .
+docker run -p 8000:8000 portal-kepatuhan
+```
+
+## Struktur penting
+
+```
+app/Enums/                    status, tingkat risiko, jenis aset, peran
+app/Models/                   Standar, Kontrol, Bukti, Aset, Temuan, User
+app/Filament/Resources/       halaman admin per modul
+app/Filament/Widgets/         widget dasbor
+app/Http/Controllers/         laporan cetak
+app/Services/                 notifikasi WhatsApp untuk temuan kritis
+database/seeders/             data contoh
+tests/Feature/                tes halaman dan aturan bisnis
+```
+
+Semua nama orang, email, dan kejadian di data contoh adalah fiktif.
