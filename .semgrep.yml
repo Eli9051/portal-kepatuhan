@@ -18,11 +18,14 @@ rules:
             - pattern-regex: '\{\$|\.\s*\$\w|\$\w[^"]*\s*\.'
 
   - id: blade-output-mentah-tanpa-escape
-    languages: [generic]
+    languages: [php] 
     severity: ERROR
+    message: >
+      Stored XSS: Output Blade mentah ({!! !!}) tanpa escape berbahaya.
+      Bungkus variabel dengan fungsi e() untuk mencegah eksekusi script jahat.
     paths:
       include:
-        - '*.blade.php'
+        - "*.blade.php"
     patterns:
       - pattern-either:
           - pattern-regex: '\{!!\s*\$'
