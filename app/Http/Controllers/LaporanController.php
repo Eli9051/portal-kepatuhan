@@ -26,6 +26,7 @@ class LaporanController extends Controller
             LEFT JOIN aset a ON a.id = t.aset_id
             LEFT JOIN users u ON u.id = t.penanggung_jawab_id
             WHERE t.judul LIKE ?
+            ", ["%{$cari}%"]);
             ORDER BY t.tenggat
         ", ["%{$cari}%"]);
 
